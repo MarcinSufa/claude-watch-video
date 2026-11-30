@@ -279,7 +279,7 @@ def main() -> int:
 
     raw_inputs = parse_inputs(args)
 
-    batch_dir = Path(args.batch_dir) if args.batch_dir else \
+    batch_dir = Path(args.batch_dir).resolve() if args.batch_dir else \
         DEFAULT_BATCH_ROOT / f"watch-batch-{int(time.time())}"
     if too_long := workdir_length_error(batch_dir, "--batch-dir"):
         die(ExitCode.BAD_INPUT, too_long)

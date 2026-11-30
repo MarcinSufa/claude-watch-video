@@ -44,7 +44,7 @@ DEFAULT_WORKDIR_ROOT = (Path("c:/tmp") if sys.platform == "win32"
 
 # Mirrors scripts/_common.py's WINDOWS_MAX_WORKDIR (reason there). Checked
 # before the server writes the status file and logs into the workdir.
-WINDOWS_MAX_WORKDIR = 150
+WINDOWS_MAX_WORKDIR = 120
 
 
 def _reject_long_workdir(job_id: str) -> None:

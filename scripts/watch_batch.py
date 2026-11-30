@@ -42,7 +42,9 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from _common import ExitCode, atomic_path, die, emit, finalize  # noqa: E402
+from _common import (  # noqa: E402
+    ExitCode, atomic_path, die, emit, finalize, workdir_length_error,
+)
 
 
 SCRIPTS_DIR = Path(__file__).parent
@@ -140,6 +142,11 @@ def slug_for_input(raw: str) -> str:
 def run_one(raw: str, batch_dir: Path, forwarded_args: list[str],
             index: int, total: int) -> dict:
     workdir = batch_dir / slug_for_input(raw)
+    if too_long := workdir_length_error(workdir):
+        emit("error", step="item", index=index, input=raw, msg=too_long)
+        return {"input": raw, "workdir": str(workdir), "status": "failed",
+                "exit_code": ExitCode.BAD_INPUT, "elapsed_seconds": 0.0,
+                "error": too_long}
     workdir.mkdir(parents=True, exist_ok=True)
     cmd = [sys.executable, str(WATCH_VIDEO), raw,
            "--workdir", str(workdir)] + forwarded_args

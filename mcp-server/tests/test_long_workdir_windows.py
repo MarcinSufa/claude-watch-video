@@ -62,6 +62,29 @@ def test_posix_has_no_limit(monkeypatch):
     assert _common.workdir_length_error(Path("/" + "a" * 400)) is None
 
 
+def test_downloaded_name_fits_under_the_limit():
+    import fetch
+    name = fetch.sanitize_filename("r" * 300 + ".mp4", fallback="attachment-1")
+    assert name.endswith(".mp4")
+    staging = _common.atomic_path(Path("c:/" + "w" * (_common.WINDOWS_MAX_WORKDIR - 3)) / name)
+    assert len(str(staging)) < 260
+
+
+def test_batch_marks_a_deep_item_failed_without_creating_it(monkeypatch, tmp_path):
+    import watch_batch
+    monkeypatch.setattr(sys, "platform", "win32")
+    batch_dir = _deep_workdir(tmp_path)
+    monkeypatch.setattr(watch_batch.subprocess, "run",
+                        lambda *a, **k: pytest.fail("pipeline must not start"))
+
+    item = watch_batch.run_one("PROJ-1", batch_dir, [], 1, 1)
+
+    assert item["status"] == "failed"
+    assert item["exit_code"] == _common.ExitCode.BAD_INPUT
+    assert "--workdir" in item["error"]
+    assert not batch_dir.exists()
+
+
 @pytest.mark.parametrize("tool", [server.watch_video, server.watch_video_start])
 def test_mcp_tools_reject_deep_workdir_before_writing(monkeypatch, tmp_path, tool):
     monkeypatch.setattr(sys, "platform", "win32")

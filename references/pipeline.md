@@ -56,7 +56,7 @@ Bump `--resolution 1280` when frames contain hard-to-read on-screen text (code, 
 
 | Flag | Effect |
 |---|---|
-| `--workdir <PATH>` | Override the default `${TMPDIR:-/tmp}/watch-<slug>/` workdir (Windows: `c:\tmp\watch-<slug>\`). On Windows keep it at or under 150 characters: a longer one exits 2 before any work, since files inside it would pass the 260-character MAX_PATH |
+| `--workdir <PATH>` | Override the default `${TMPDIR:-/tmp}/watch-<slug>/` workdir (Windows: `c:\tmp\watch-<slug>\`). On Windows keep it at or under 120 characters: a longer one exits 2 before any work, since files inside it would pass the 260-character MAX_PATH |
 | `--no-audio` | Skip transcription even if audio is present |
 | `--frames N` | Override default frame budget |
 | `--contact-sheet` | Tile all kept frames in time order into `<workdir>/sheet.jpg` with a grid sized to include every frame |

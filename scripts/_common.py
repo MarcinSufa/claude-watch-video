@@ -215,11 +215,11 @@ def window_duration(start: float | None, end: float | None, total: float) -> flo
 
 # ---- Workdir path length --------------------------------------------------
 
-# Windows MAX_PATH is 260. Under the workdir the pipeline adds up to ~40
-# characters of its own ("frames.partial-1a2b3c4d/t_001.jpg", step logs),
-# plus a downloaded file's own name, so 150 keeps every write below 260.
-# mcp-server/server.py mirrors this value.
-WINDOWS_MAX_WORKDIR = 150
+# Windows MAX_PATH is 260. The longest name written under the workdir is a
+# download: a Jira name capped at 100 (fetch.MAX_FILENAME) or a yt-dlp title
+# capped at 100 bytes, plus a ~17-character staging suffix. 120 keeps that
+# below 260. mcp-server/server.py mirrors this value.
+WINDOWS_MAX_WORKDIR = 120
 
 
 def workdir_length_error(workdir: Path) -> str | None:

@@ -42,6 +42,19 @@ from typing import Any
 DEFAULT_WORKDIR_ROOT = (Path("c:/tmp") if sys.platform == "win32"
                         else Path(os.environ.get("TMPDIR") or "/tmp"))
 
+# Mirrors scripts/_common.py's WINDOWS_MAX_WORKDIR (reason there). Checked
+# before the server writes the status file and logs into the workdir.
+WINDOWS_MAX_WORKDIR = 150
+
+
+def _reject_long_workdir(job_id: str) -> None:
+    if sys.platform == "win32" and len(job_id) > WINDOWS_MAX_WORKDIR:
+        raise ValueError(
+            f"workdir is {len(job_id)} characters; on Windows keep it at or "
+            f"under {WINDOWS_MAX_WORKDIR} (files written inside it hit the "
+            f"260-character MAX_PATH, WinError 206). Pass a short path such "
+            f"as c:/tmp/watch-<slug>, or omit workdir for that default.")
+
 from mcp.server.fastmcp import Context, FastMCP
 
 
@@ -781,6 +794,7 @@ async def watch_video(
     """
     job_id = str(Path(workdir or _default_workdir(input_ref, attachment_id))
                  .expanduser().resolve())
+    _reject_long_workdir(job_id)
 
     # A job already running for this workdir (started via watch_video_start,
     # or a concurrent watch_video call) owns the pipeline -- spawning a
@@ -887,6 +901,7 @@ async def watch_video_start(
     # Resolve workdir (job_id = workdir path).
     resolved_workdir = workdir or _default_workdir(input_ref, attachment_id)
     job_id = str(Path(resolved_workdir).expanduser().resolve())
+    _reject_long_workdir(job_id)
 
     # Don't spawn a second pipeline for a workdir that already has one
     # running in THIS server process (see _existing_running_job). A "running"

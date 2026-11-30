@@ -1,0 +1,73 @@
+"""A workdir too deep for Windows MAX_PATH must stop the run up front, with a
+message naming the cause, instead of a bare WinError 206 at workdir.mkdir.
+
+Reported in issue #17: a --workdir of about 230 characters failed with
+`FileNotFoundError: [WinError 206]` before any work; `C:/tmp/watch-<slug>`
+ran fine. Falling back to the short default is not an option: the MCP job_id
+is the workdir path, so a silent switch would leave the caller polling a
+directory nothing writes to.
+"""
+from __future__ import annotations
+
+import asyncio
+import sys
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "scripts"))
+sys.path.insert(0, str(REPO / "mcp-server"))
+import _common  # noqa: E402
+import server  # noqa: E402
+import watch_video  # noqa: E402
+
+
+def _deep_workdir(tmp_path: Path) -> Path:
+    deep = tmp_path / ("d" * 120) / ("e" * 120)
+    assert len(str(deep)) > _common.WINDOWS_MAX_WORKDIR
+    return deep
+
+
+def test_cli_rejects_deep_workdir_on_windows(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(sys, "platform", "win32")
+    deep = _deep_workdir(tmp_path)
+    video = tmp_path / "clip.mp4"
+    video.write_bytes(b"x")
+    monkeypatch.setattr(sys, "argv", ["watch_video.py", str(video),
+                                      "--workdir", str(deep)])
+
+    with pytest.raises(SystemExit) as exc:
+        watch_video._entry()
+
+    assert exc.value.code == _common.ExitCode.BAD_INPUT
+    assert "--workdir" in exc.value.watch_msg
+    assert str(_common.WINDOWS_MAX_WORKDIR) in exc.value.watch_msg
+    assert not deep.exists()
+
+
+def test_workdir_at_the_limit_passes(monkeypatch):
+    monkeypatch.setattr(sys, "platform", "win32")
+    path = "c:/" + "a" * (_common.WINDOWS_MAX_WORKDIR - 3)
+    assert _common.workdir_length_error(Path(path)) is None
+    assert _common.workdir_length_error(Path(path + "b")) is not None
+
+
+def test_server_mirrors_the_cli_limit():
+    assert server.WINDOWS_MAX_WORKDIR == _common.WINDOWS_MAX_WORKDIR
+
+
+def test_posix_has_no_limit(monkeypatch):
+    monkeypatch.setattr(sys, "platform", "linux")
+    assert _common.workdir_length_error(Path("/" + "a" * 400)) is None
+
+
+@pytest.mark.parametrize("tool", [server.watch_video, server.watch_video_start])
+def test_mcp_tools_reject_deep_workdir_before_writing(monkeypatch, tmp_path, tool):
+    monkeypatch.setattr(sys, "platform", "win32")
+    deep = _deep_workdir(tmp_path)
+
+    with pytest.raises(ValueError, match="workdir"):
+        asyncio.run(tool(input_ref="clip.mp4", workdir=str(deep)))
+
+    assert not deep.exists()

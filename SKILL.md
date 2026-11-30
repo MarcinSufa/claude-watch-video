@@ -21,6 +21,7 @@ One command turns the video into files on disk: `frames/t_NNN.jpg` (timestamped 
 | Polish / non-English / mixed audio | default auto-detect (votes over the first 4 x 30 s); `--lang pl` (or the ISO code) pins it, `--lang en` picks the English-only model |
 | Screen recording with small on-screen text | `--resolution 1280`; `--ocr` only to grep text across many frames (needs Tesseract) |
 | Silent screen recording | none (a silent track skips transcription by itself); bound the budget with `--frames N` |
+| Silent or missing audio plus burned-in captions (social reels, re-recorded clips) | none, then tile the caption band at 5 fps (`references/pipeline.md`, "Transient captions"); the narration is in the captions, which uniform frames and `--contact-sheet` mostly miss |
 | Narrated video, want fewer frames | `--dedup` (keeps frames near narrated moments; skipped without a transcript) |
 | Podcast / interview / meeting | `--whisper deepgram` (key) or `--whisper whisperx` (local, HF token), then relabel speakers |
 | User asked in THIS message to post to the ticket | `--post-to-jira` (asks for confirmation; never on your own initiative) |
@@ -59,8 +60,9 @@ Frames are the expensive part. A 960 px 16:9 frame (the default) costs about 690
 
 1. Grep `transcript.md` for the words in the question; note the `(_MM:SS_)` stamps of the paragraphs that match. Read whole `transcript.md` only for a summary.
 2. Map those times to frames with `frames.timestamps_by_frame` and read the frames around each one, densely near the moment that matters.
-3. No question-specific moment (summary, silent video): start with about 8 frames - first, last, and deciles 1, 2, 4, 6, 8, 9 - and add more only where something changes. For whole-video or cross-video visual questions, pass `--contact-sheet` and read each `sheet.jpg` first; open individual frames for detail.
-4. With `--ocr`, grep `ocr.txt` (`[t_012.jpg @ 00:20]` headers) for on-screen values instead of opening frames.
+3. When `skipped_audio_reason` is set, open one middle frame first: if it shows burned-in captions, read the narration from a caption-band sheet (`references/pipeline.md`, "Transient captions") before picking frames.
+4. No question-specific moment (summary, silent video): start with about 8 frames - first, last, and deciles 1, 2, 4, 6, 8, 9 - and add more only where something changes. For whole-video or cross-video visual questions, pass `--contact-sheet` and read each `sheet.jpg` first; open individual frames for detail.
+5. With `--ocr`, grep `ocr.txt` (`[t_012.jpg @ 00:20]` headers) for on-screen values instead of opening frames.
 
 Answer with:
 - a one-line summary of what the video shows;

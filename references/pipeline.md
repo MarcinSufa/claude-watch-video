@@ -97,4 +97,7 @@ Sub-scripts (`fetch.py`, `probe.py`, `frames.py`, `transcribe.py`) can be run in
 - **Non-English audio.** Multilingual `small` model is good but not great. For high accuracy in non-English, use `--model medium` (~3× slower, ~2× the model size).
 - **Heavy on-screen text.** Default 960 px frames may not render small labels legibly. Bump to 1280 or 1536 when needed.
 - **Contact sheets are unlabelled.** `drawtext` can segfault on ffmpeg builds without fontconfig; read tiles in time order and open individual frames when you need detail.
+- **Transient captions.** Word-by-word burned-in captions stay on screen for a fraction of a second, so frames ~1 s apart (and a contact sheet of them) catch fragments. With no transcript, estimate from one frame where the band starts (`Y`) and how tall it is (`H`), both as fractions of the frame height, so frame scaling does not matter. Then tile the band at 5 fps, 40 crops per image, and read each image row by row, left then right (unused tiles at the end are black):
+  `ffmpeg -i <video> -vf "fps=5,crop=iw:ih*<H>:0:ih*<Y>,tile=2x20:padding=4" <workdir>/captions_%02d.jpg`
+  Pad `H` by a few percent so two-line captions fit. For the visuals add one full-frame sheet at about 1 fps: `--contact-sheet --frames N` with `N` = `probe.duration` rounded up to whole seconds.
 - **`--dedup` needs a transcript.** With `--no-audio`, a silent track or a failed transcription, dedup is skipped (a `warnings` entry says so) because only the temporal floor would protect frames. Bound the budget with `--frames N` instead.

@@ -213,6 +213,25 @@ def window_duration(start: float | None, end: float | None, total: float) -> flo
     return e - s
 
 
+# ---- Workdir path length --------------------------------------------------
+
+# Windows MAX_PATH is 260. The longest name written under the workdir is a
+# download: a Jira name capped at 100 (fetch.MAX_FILENAME) or a yt-dlp title
+# capped at 100 bytes, plus a ~17-character staging suffix. 120 keeps that
+# below 260. mcp-server/server.py mirrors this value.
+WINDOWS_MAX_WORKDIR = 120
+
+
+def workdir_length_error(workdir: Path, flag: str = "--workdir") -> str | None:
+    """Return why `workdir` is too long for this OS, or None when it fits."""
+    if sys.platform != "win32" or len(str(workdir)) <= WINDOWS_MAX_WORKDIR:
+        return None
+    return (f"{flag} is {len(str(workdir))} characters; on Windows keep it "
+            f"at or under {WINDOWS_MAX_WORKDIR} (files written inside it hit "
+            f"the 260-character MAX_PATH, WinError 206). Use a short path "
+            f"such as c:/tmp/watch-<slug>, or omit {flag} for that default.")
+
+
 # ---- Atomic writes --------------------------------------------------------
 
 def atomic_path(dest: Path) -> Path:

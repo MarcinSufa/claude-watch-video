@@ -76,7 +76,7 @@ def _download_one(attachment: dict, outdir: Path, auth: str, site: str,
     name = fetch.sanitize_filename(attachment.get("filename") or "",
                                    fallback=f"attachment-{safe_id}")
     if name in used_names:
-        name = f"{safe_id}-{name}"
+        name = fetch.sanitize_filename(f"{safe_id}-{name}", fallback=name)
     used_names.add(name)
 
     url = attachment["content"]

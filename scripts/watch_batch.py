@@ -42,7 +42,9 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from _common import ExitCode, atomic_path, die, emit, finalize  # noqa: E402
+from _common import (  # noqa: E402
+    ExitCode, atomic_path, die, emit, finalize, workdir_length_error,
+)
 
 
 SCRIPTS_DIR = Path(__file__).parent
@@ -140,6 +142,11 @@ def slug_for_input(raw: str) -> str:
 def run_one(raw: str, batch_dir: Path, forwarded_args: list[str],
             index: int, total: int) -> dict:
     workdir = batch_dir / slug_for_input(raw)
+    if too_long := workdir_length_error(workdir):
+        emit("error", step="item", index=index, input=raw, msg=too_long)
+        return {"input": raw, "workdir": str(workdir), "status": "failed",
+                "exit_code": ExitCode.BAD_INPUT, "elapsed_seconds": 0.0,
+                "error": too_long}
     workdir.mkdir(parents=True, exist_ok=True)
     cmd = [sys.executable, str(WATCH_VIDEO), raw,
            "--workdir", str(workdir)] + forwarded_args
@@ -272,8 +279,10 @@ def main() -> int:
 
     raw_inputs = parse_inputs(args)
 
-    batch_dir = Path(args.batch_dir) if args.batch_dir else \
+    batch_dir = Path(args.batch_dir).resolve() if args.batch_dir else \
         DEFAULT_BATCH_ROOT / f"watch-batch-{int(time.time())}"
+    if too_long := workdir_length_error(batch_dir, "--batch-dir"):
+        die(ExitCode.BAD_INPUT, too_long)
     batch_dir.mkdir(parents=True, exist_ok=True)
 
     emit("start", step="batch", item_count=len(raw_inputs),

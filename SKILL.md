@@ -34,7 +34,7 @@ Transcription defaults to `--whisper auto`: the URL's captions when yt-dlp got a
 python3 "${CLAUDE_SKILL_DIR}/scripts/watch_video.py" <input> [flags]
 ```
 
-Windows: `py` instead of `python3`. Workdir defaults to `${TMPDIR:-/tmp}/watch-<slug>/` (`--workdir` overrides it); a re-run with the same flags hits the per-step cache and takes under a second. Stderr carries one JSON progress event per line: don't read it. The JSON block at the end of stdout is `meta.json`.
+Windows: `py` instead of `python3`. When neither `py` nor `python` runs (`python` is often the Microsoft Store alias), use uv: `uv run --no-project --python 3.13 --with 'faster-whisper>=1.0.2' --with 'av<19' --with Pillow --with imagehash --with yt-dlp python "${CLAUDE_SKILL_DIR}/scripts/watch_video.py" <input> [flags]`. Workdir defaults to `${TMPDIR:-/tmp}/watch-<slug>/` (Windows: `c:\tmp\watch-<slug>\`; `--workdir` overrides it, and on Windows a path over 120 characters is refused with exit 2); a re-run with the same flags hits the per-step cache and takes under a second. Stderr carries one JSON progress event per line: don't read it. The JSON block at the end of stdout is `meta.json`.
 
 ## 3. Read meta.json
 

@@ -240,7 +240,18 @@ def sanitize_filename(name: str, fallback: str) -> str:
         safe = _flatten_name(fallback)
     if not safe.strip("._"):
         return "attachment"
-    return safe
+    return _cap_length(safe)
+
+
+MAX_FILENAME = 100
+
+
+def _cap_length(name: str) -> str:
+    # Keeps the download path under Windows MAX_PATH; see WINDOWS_MAX_WORKDIR.
+    if len(name) <= MAX_FILENAME:
+        return name
+    suffix = Path(name).suffix[:16]
+    return name[:MAX_FILENAME - len(suffix)] + suffix
 
 
 def _enumerate_attachments(jira_key: str, creds: dict,

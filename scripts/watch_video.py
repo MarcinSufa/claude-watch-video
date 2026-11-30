@@ -40,7 +40,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).parent))
 from _common import (  # noqa: E402
     ExitCode, atomic_path, die, emit, finalize, require_executable,
-    parse_time_spec, window_duration,
+    parse_time_spec, window_duration, workdir_length_error,
 )
 from _cache import (  # noqa: E402
     dir_fingerprint, file_fingerprint, get_cache, invalidate_downstream,
@@ -730,6 +730,8 @@ def main() -> int:
     overall_t0 = time.time()
     kind, value = classify_input(args.input)
     workdir = Path(args.workdir).resolve() if args.workdir else default_workdir(kind, value, args.attachment_id)
+    if too_long := workdir_length_error(workdir):
+        die(ExitCode.BAD_INPUT, too_long)
     workdir.mkdir(parents=True, exist_ok=True)
     _maybe_enable_log_file_mode(workdir)
     meta_path = workdir / "meta.json"

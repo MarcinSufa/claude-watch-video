@@ -85,6 +85,21 @@ def test_batch_marks_a_deep_item_failed_without_creating_it(monkeypatch, tmp_pat
     assert not batch_dir.exists()
 
 
+def test_batch_rejects_a_deep_batch_dir_before_creating_it(monkeypatch, tmp_path):
+    import watch_batch
+    monkeypatch.setattr(sys, "platform", "win32")
+    batch_dir = _deep_workdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["watch_batch.py", "--inputs", "PROJ-1",
+                                      "--batch-dir", str(batch_dir)])
+
+    with pytest.raises(SystemExit) as exc:
+        watch_batch.main()
+
+    assert exc.value.code == _common.ExitCode.BAD_INPUT
+    assert exc.value.watch_msg.startswith("--batch-dir")
+    assert not batch_dir.exists()
+
+
 @pytest.mark.parametrize("tool", [server.watch_video, server.watch_video_start])
 def test_mcp_tools_reject_deep_workdir_before_writing(monkeypatch, tmp_path, tool):
     monkeypatch.setattr(sys, "platform", "win32")

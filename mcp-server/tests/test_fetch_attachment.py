@@ -206,6 +206,26 @@ def test_names_that_collide_after_sanitizing_stay_separate_files(
         f"{len(names)} attachments produced {len(on_disk)} files: {on_disk}")
 
 
+def test_long_names_that_collide_after_capping_stay_capped(
+        creds_file, tmp_path, monkeypatch):
+    names = ["r" * 300 + "-one.png", "r" * 300 + "-two.png"]
+    issue = {"key": "PROJ-1", "fields": {"summary": "s", "attachment": [
+        {"id": "1" * 40 + str(i), "filename": n, "mimeType": "image/png", "size": 8,
+         "content": f"https://example.atlassian.net/rest/api/3/attachment/content/{i}"}
+        for i, n in enumerate(names)]}}
+    monkeypatch.setattr(fetch.urllib.request, "urlopen",
+                        lambda req, timeout=None: io.BytesIO(json.dumps(issue).encode()))
+    monkeypatch.setattr(
+        fetch, "_download_with_ranges",
+        lambda url, dest, auth, **kw: (dest.write_bytes(b"\x89PNG\r\n\x1a\n"), 8)[1])
+
+    got = fetch_attachment.run_inproc(
+        "PROJ-1", outdir=str(tmp_path / "out"), credentials=str(creds_file))
+    got_names = [Path(a["path"]).name for a in got]
+    assert len(set(got_names)) == 2
+    assert all(len(n) <= fetch.MAX_FILENAME for n in got_names), got_names
+
+
 # ---- size limit -----------------------------------------------------------
 
 def test_oversize_single_attachment_is_refused(creds_file, tmp_path, fake_issue, fake_download):

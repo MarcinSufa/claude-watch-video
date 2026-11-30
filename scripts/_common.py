@@ -222,14 +222,14 @@ def window_duration(start: float | None, end: float | None, total: float) -> flo
 WINDOWS_MAX_WORKDIR = 120
 
 
-def workdir_length_error(workdir: Path) -> str | None:
+def workdir_length_error(workdir: Path, flag: str = "--workdir") -> str | None:
     """Return why `workdir` is too long for this OS, or None when it fits."""
     if sys.platform != "win32" or len(str(workdir)) <= WINDOWS_MAX_WORKDIR:
         return None
-    return (f"--workdir is {len(str(workdir))} characters; on Windows keep it "
+    return (f"{flag} is {len(str(workdir))} characters; on Windows keep it "
             f"at or under {WINDOWS_MAX_WORKDIR} (files written inside it hit "
             f"the 260-character MAX_PATH, WinError 206). Use a short path "
-            f"such as c:/tmp/watch-<slug>, or omit --workdir for that default.")
+            f"such as c:/tmp/watch-<slug>, or omit {flag} for that default.")
 
 
 # ---- Atomic writes --------------------------------------------------------

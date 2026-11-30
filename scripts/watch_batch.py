@@ -281,6 +281,8 @@ def main() -> int:
 
     batch_dir = Path(args.batch_dir) if args.batch_dir else \
         DEFAULT_BATCH_ROOT / f"watch-batch-{int(time.time())}"
+    if too_long := workdir_length_error(batch_dir, "--batch-dir"):
+        die(ExitCode.BAD_INPUT, too_long)
     batch_dir.mkdir(parents=True, exist_ok=True)
 
     emit("start", step="batch", item_count=len(raw_inputs),

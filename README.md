@@ -69,7 +69,7 @@ Install ffmpeg per platform:
 | macOS | `brew install ffmpeg` |
 | Windows | `winget install Gyan.FFmpeg` |
 
-Commands below use `python3`. On Windows use `py` (or `python` if it is a real interpreter, not the Microsoft Store alias). With neither installed, uv runs it with no global `pip install`: `uv run --no-project --python 3.13 --with faster-whisper --with Pillow --with imagehash python scripts/watch_video.py <args>`.
+Commands below use `python3`. On Windows use `py` (or `python` if it is a real interpreter, not the Microsoft Store alias). With neither installed, uv runs it with no global `pip install`: `uv run --no-project --python 3.13 --with 'faster-whisper>=1.0.2' --with 'av<19' --with Pillow --with imagehash --with yt-dlp python scripts/watch_video.py <args>`.
 
 Optional (unlock features as you need them):
 

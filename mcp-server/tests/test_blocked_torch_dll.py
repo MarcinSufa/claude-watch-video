@@ -54,3 +54,10 @@ def test_local_transcribes_when_torch_dll_is_blocked(blocked_torch, tmp_path):
     segments, info = transcribe.transcribe_local(tmp_path, "tiny.en", "en")
     assert [s.text for s in segments] == ["hello"]
     assert info["language"] == "en"
+
+
+def test_loadable_torch_stays_importable(blocked_torch, tmp_path):
+    torch_init = Path(sys.path[0]) / "torch" / "__init__.py"
+    torch_init.write_text("loaded = True\n")
+    transcribe.transcribe_local(tmp_path, "tiny.en", "en")
+    assert sys.modules["torch"].loaded is True

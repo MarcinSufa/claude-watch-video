@@ -323,8 +323,25 @@ def _die_local_transcribe(e: Exception) -> NoReturn:
     die(ExitCode.IO_FAIL, msg)
 
 
+def _hide_unloadable_torch() -> None:
+    # ctranslate2 imports torch optionally but catches only ImportError. When the
+    # OS refuses torch's DLLs (Windows Smart App Control: OSError WinError 4551),
+    # mark torch absent so faster-whisper, which never needs it, still loads.
+    try:
+        import torch  # noqa: F401
+    except ImportError:
+        pass
+    except OSError as e:
+        for name in [n for n in sys.modules if n == "torch" or n.startswith("torch.")]:
+            del sys.modules[name]
+        sys.modules["torch"] = None  # type: ignore[assignment]
+        emit("warning", step="whisper_load",
+             msg=f"torch failed to load, transcribing without it: {e}")
+
+
 def transcribe_local(workdir: Path, model_name: str,
                      language: str | None) -> tuple[list[Segment], dict]:
+    _hide_unloadable_torch()
     try:
         from faster_whisper import WhisperModel
     except ImportError:

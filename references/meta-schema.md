@@ -4,7 +4,7 @@ Read when you need a meta.json field the core SKILL.md does not cover, an exit c
 
 ## Workspace
 
-Default workdir: `${TMPDIR:-/tmp}/watch-<slug>/` (Windows: `c:\tmp\watch-<slug>\`) where `<slug>` is derived from the input (Jira key → `con-8970`; local path → filename stem; URL → last URL segment). Override with `--workdir`.
+Default workdir: `${TMPDIR:-/tmp}/watch-<slug>/` (Windows: `c:\tmp\watch-<slug>\`) where `<slug>` is derived from the input (Jira key → `proj-1234`; local path → filename stem; URL → last URL segment). Override with `--workdir`.
 
 ```
 ${TMPDIR:-/tmp}/watch-<slug>/

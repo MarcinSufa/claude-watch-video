@@ -10,7 +10,7 @@ The README has a still result (one card from the FOMC run) but no moving demo ye
 vhs docs/demo/demo.tape
 ```
 
-It needs vhs, ffmpeg, yt-dlp and faster-whisper on the recording machine. The first run downloads the Whisper model; record a second run so the GIF shows the cached, typical time.
+It needs vhs, ffmpeg and yt-dlp on the recording machine. The default `--whisper auto` uses the video's captions when YouTube has them and falls back to local faster-whisper only when it does not. Record a second run so the GIF shows the cached, typical time.
 
 ## Screen recording (Claude watching)
 

@@ -1,5 +1,5 @@
 # VHS script for the README demo GIF: https://github.com/charmbracelet/vhs
-# Run from the repo root on a machine with vhs, ffmpeg, yt-dlp and faster-whisper:
+# Run from the repo root on a machine with vhs, ffmpeg and yt-dlp (faster-whisper only if the video has no captions):
 #   vhs docs/demo/demo.tape
 # Output: docs/images/demo.gif (add it under the badges in README.md).
 

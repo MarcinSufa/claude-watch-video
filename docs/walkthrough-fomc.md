@@ -101,8 +101,9 @@ elevated by oil supply disruptions in the Middle East.
 ## 03:23
 ![03:23](frames/t_038.jpg)
 **Why this matters:** Target range confirmed: federal funds rate held at
-3.50%–3.75%. Powell notes 3.4 percentage points of cuts from last September
-through December bring policy within plausible estimates of neutral.
+3.50%–3.75%. Powell notes the Fed lowered its policy rate ¾ percentage point
+from last September through December, bringing it within a range of plausible
+estimates of neutral.
 > At today's meeting, the Committee decided to maintain the target range for
 > the federal funds rate at 3.5 to 3.75 percent. From last September through
 > December, we lowered
